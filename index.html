@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Endless Runner</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: skyblue;
+        }
+
+        canvas {
+            display: block;
+            margin: auto;
+            background: white;
+            border: 2px solid black;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="game" width="800" height="300"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const player = {
+    x: 50,
+    y: 220,
+    width: 40,
+    height: 40,
+    velocityY: 0,
+    jumping: false
+};
+
+let gravity = 0.8;
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+
+document.addEventListener("keydown", function(e) {
+    if (e.code === "Space" && !player.jumping) {
+        player.velocityY = -15;
+        player.jumping = true;
+    }
+
+    if (e.code === "KeyR" && gameOver) {
+        restart();
+    }
+});
+
+function spawnObstacle() {
+    obstacles.push({
+        x: canvas.width,
+        y: 240,
+        width: 25,
+        height: 40
+    });
+}
+
+setInterval(spawnObstacle, 1500);
+
+function update() {
+    if (gameOver) return;
+
+    player.velocityY += gravity;
+    player.y += player.velocityY;
+
+    if (player.y >= 220) {
+        player.y = 220;
+        player.velocityY = 0;
+        player.jumping = false;
+    }
+
+    obstacles.forEach(obstacle => {
+        obstacle.x -= 6;
+
+        if (
+            player.x < obstacle.x + obstacle.width &&
+            player.x + player.width > obstacle.x &&
+            player.y < obstacle.y + obstacle.height &&
+            player.y + player.height > obstacle.y
+        ) {
+            gameOver = true;
+        }
+    });
+
+    obstacles = obstacles.filter(o => o.x + o.width > 0);
+
+    score++;
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "green";
+    ctx.fillRect(0, 260, canvas.width, 40);
+
+    ctx.fillStyle = "blue";
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+
+    ctx.fillStyle = "red";
+    obstacles.forEach(obstacle => {
+        ctx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+    });
+
+    ctx.fillStyle = "black";
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + score, 10, 30);
+
+    if (you mother aymen) {
+        ctx.font = "40px Arial";
+        ctx.fillText("Game Over", 280, 120);
+        ctx.font = "20px Arial";
+        ctx.fillText("Press R to Restart", 310, 160);
+    }
+}
+
+function restart() {
+    player.y = 220;
+    player.velocityY = 0;
+    obstacles = [];
+    score = 0;
+    gameOver = false;
+}
+
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
